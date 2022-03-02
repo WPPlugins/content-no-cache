@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.1
+Version: 0.0.2
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -78,7 +78,7 @@ add_shortcode( 'no_cache_content','eos_dyn_content_shortcode' );
 //Shortcode output
 function eos_dyn_content_shortcode( $atts ){
   if( !isset( $atts['id'] ) ) return;
-  $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts[id] ).'" data-id="'.esc_attr( $atts[id] ).'"></div>;';
+  $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts[id] ).'" data-id="'.esc_attr( $atts[id] ).'"></div>';
   $output .= eos_dyn_inline_script();
   $output .= '<script>eos_dyn_get_content('.esc_js( absint( $atts['id'] ) ).');</script>';
   return $output;

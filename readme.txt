@@ -3,7 +3,7 @@ Contributors: giuse
 Tags: dynamic content, content no cache
 Requires at least: 4.6
 Tested up to: 5.9
-Stable tag: 0.0.1
+Stable tag: 0.0.2
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -46,11 +46,20 @@ All of those caching plugins are compatible with Content No Cache. If your favor
 * It provides a shortcode, so you can add it everywhere, no matter the builder
 
 
+== Example ==
+You can see Content No Cache in action visiting the blog post <a href="https://josemortellaro.com/exclude-specific-content-from-being-cached/">Exclude specific content from being cached</a>.
+You will see a number that is always different when you refresh the page. But the page is served by full page cache.
+In the example it's just a number, but you can output whatever content you want.
+
+
 == Help ==
 If something doesn't work for you, don't hesitate to open a thread on the <a href="https://wordpress.org/support/plugin/content-no-cache/">Support Forum</a>
 
 
 == Changelog ==
+
+= 0.0.2 =
+*Fix: semicolon after content
 
 = 0.0.1 =
 *Initial release
