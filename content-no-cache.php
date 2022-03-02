@@ -1,0 +1,143 @@
+<?php
+/*
+Plugin Name: Content No Cache
+Description: Prevent page cache from loading dynamic content
+Author: Jose Mortellaro
+Author URI: https://josemortellaro.com
+Domain Path: /languages/
+Text Domain: content-no-cache
+Version: 0.0.1
+*/
+/*  This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+*/
+
+defined( 'ABSPATH' ) || exit; // Exit if accessed directly
+
+//Definitions
+define( 'EOS_CONTENT_NO_CACHE_PLUGIN_DIR', untrailingslashit( dirname( __FILE__ ) ) );
+
+add_action( 'after_setup_theme',function(){
+  //add costum post non-cachable content
+  register_post_type( 'eos_dyn_content', array(
+    'label' => __( 'Content No Cache','exclude-content-from-cache' ),
+    'labels' => array(
+      'singular_name' => __( 'Content No Cache','exclude-content-from-cache' ),
+      'add_new_item' => __( 'Add a new non-cachable content','exclude-content-from-cache' ),
+      'edit_item' => __( 'Edit non-cachable content','exclude-content-from-cache' ),
+      'new_item' => __( 'New non-cachable content','exclude-content-from-cache' ),
+      'view_item' => __( 'Show','exclude-content-from-cache' ),
+      'search_items' => __( 'Search for non-cachable content','exclude-content-from-cache' ),
+      'not_found' => __( 'No non-cachable contents were found','exclude-content-from-cache' ),
+      'not_found_in_trash' => __( 'No non-cachable contents were found in Trash','exclude-content-from-cache' ),
+    ),
+    'public' => false,
+    'show_ui' => true,
+    'show_in_admin_bar' => true,
+    'menu_icon' => 'dashicons-tagcloud',
+    'show_in_nav_menus' => false,
+    'capability_type' => 'post',
+    'capabilities' => array(
+      'publish_posts' => 'delete_others_pages',
+      'edit_posts' => 'delete_others_pages',
+      'edit_others_posts' => 'delete_others_pages',
+      'delete_posts' => 'delete_others_pages',
+      'delete_others_posts' => 'delete_others_pages',
+      'read_private_posts' => 'delete_others_pages',
+      'edit_post' => 'delete_others_pages',
+      'delete_post' => 'delete_others_pages',
+      'read_post' => 'delete_others_pages',
+    ),
+    'has_archive' => false,
+    'exclude_from_search' => true,
+    'rewrite' => array(
+      'slug' => 'eos_dyn_content'
+    ),
+    'query_var' => false,
+    'publicly_queryable'  => false,
+    'supports' => array(
+      'title',
+      'editor',
+      'revisions',
+    )
+  ) );
+} );
+
+if( wp_doing_ajax() && isset( $_REQUEST['action'] ) && false !== strpos( sanitize_text_field( $_REQUEST['action'] ),'eos_dyn_') ){
+  require_once EOS_CONTENT_NO_CACHE_PLUGIN_DIR.'/inc/eos-dyn-ajax.php';
+}
+
+add_shortcode( 'content_no_cache','eos_dyn_content_shortcode' );
+add_shortcode( 'no_cache_content','eos_dyn_content_shortcode' );
+//Shortcode output
+function eos_dyn_content_shortcode( $atts ){
+  if( !isset( $atts['id'] ) ) return;
+  $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts[id] ).'" data-id="'.esc_attr( $atts[id] ).'"></div>;';
+  $output .= eos_dyn_inline_script();
+  $output .= '<script>eos_dyn_get_content('.esc_js( absint( $atts['id'] ) ).');</script>';
+  return $output;
+}
+
+function eos_dyn_inline_script(){
+  static $called = false;
+  if( $called ) return '';
+  $called = true;
+  $output .='<script id="eos-dyn-js">';
+  $output .= 'function eos_dyn_get_content(id){';
+  $output .= 'var req = new XMLHttpRequest(),fd=new FormData();els=document.getElementsByClassName("eos-dyn-content-" + id);';
+  $output .= 'req.onload = function(e){';
+  $output .= 'if(this.readyState === 4 && "" !== e.target.responseText){';
+  $output .= 'for(i in els){';
+  $output .= 'els[i].outerHTML = e.target.responseText;';
+  $output .= '}}};';
+  $output .= 'fd.append("id",id);';
+  $output .= 'req.open("POST","'.esc_js( admin_url( 'admin-ajax.php' ) ).'?action=eos_dyn_get_content",true);';
+  $output .= 'req.send(fd);';
+  $output .= '}';
+  $output .= '</script>';
+  return $output;
+}
+
+
+add_filter('manage_eos_dyn_content_posts_columns', 'eos_dyn_columns_head');
+//Add new column to forms table list
+function eos_dyn_columns_head( $columns ){
+  return array_merge( $columns,array(
+		'shortcode' => esc_html__( 'Shortcode','content-no-cache' ),
+	) );
+  return $columns;
+}
+
+add_action( 'manage_eos_dyn_content_posts_custom_column', 'eos_dyn_columns_content', 10, 2 );
+//Set the content for the added column in the form table lists
+function eos_dyn_columns_content( $column_name,$post_ID ){
+	if( $column_name == 'shortcode' ){
+		echo ' [content_no_cache id="'.esc_attr( $post_ID ).'"]';
+	}
+}
+
+add_filter( 'plugin_action_links_content-no-cache/content-no-cache.php', 'eos_dyn_plugin_add_settings_link' );
+//It adds a settings link to the action links in the plugins page
+function eos_dyn_plugin_add_settings_link( $links ) {
+    $settings_link = '<a class="eos-dp-setts" href="'.esc_attr( admin_url( 'post-new.php?post_type=eos_dyn_content' ) ).'">'.esc_html__( 'Create no-cache content','content-no-cache' ).'</a>';
+    array_push( $links, $settings_link );
+  	return $links;
+}
+
+//Register Meta box for shortcode
+add_action( 'add_meta_boxes', function() {
+  add_meta_box( 'eos-content-no-cache',esc_html__( 'Shortcode','content-no-cache' ),'eos_dyn_metabox','eos_dyn_content','normal','high' );
+} );
+//Callback to display the shortcode in the metabox field
+function eos_dyn_metabox( $post){
+  ?>
+  <p><?php esc_html_e( 'Use the following shortcode to include the content:','content-no-cache' ); ?></p>
+  <strong style="font-size:30px"><?php eos_dyn_columns_content( 'shortcode',$post->ID ); ?></strong>
+  <?php
+}
