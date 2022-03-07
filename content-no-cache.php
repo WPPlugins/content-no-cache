@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.2
+Version: 0.0.3
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -105,39 +105,52 @@ function eos_dyn_inline_script(){
 }
 
 
-add_filter('manage_eos_dyn_content_posts_columns', 'eos_dyn_columns_head');
-//Add new column to forms table list
-function eos_dyn_columns_head( $columns ){
-  return array_merge( $columns,array(
-		'shortcode' => esc_html__( 'Shortcode','content-no-cache' ),
-	) );
-  return $columns;
+if( is_admin() ){
+  add_filter('manage_eos_dyn_content_posts_columns', 'eos_dyn_columns_head');
+  add_action( 'manage_eos_dyn_content_posts_custom_column', 'eos_dyn_columns_content', 10, 2 );
+  add_filter( 'plugin_action_links_content-no-cache/content-no-cache.php', 'eos_dyn_plugin_add_settings_link' );
+  //Register Meta box for shortcode
+  add_action( 'add_meta_boxes', function() {
+    add_meta_box( 'eos-content-no-cache',esc_html__( 'Shortcode','content-no-cache' ),'eos_dyn_metabox','eos_dyn_content','normal','high' );
+  } );
+  add_filter( 'eos_dp_integration_action_plugins','eos_dyn_add_fdp_integration' );
 }
 
-add_action( 'manage_eos_dyn_content_posts_custom_column', 'eos_dyn_columns_content', 10, 2 );
-//Set the content for the added column in the form table lists
-function eos_dyn_columns_content( $column_name,$post_ID ){
-	if( $column_name == 'shortcode' ){
-		echo ' [content_no_cache id="'.esc_attr( $post_ID ).'"]';
-	}
-}
-
-add_filter( 'plugin_action_links_content-no-cache/content-no-cache.php', 'eos_dyn_plugin_add_settings_link' );
 //It adds a settings link to the action links in the plugins page
 function eos_dyn_plugin_add_settings_link( $links ) {
     $settings_link = '<a class="eos-dp-setts" href="'.esc_attr( admin_url( 'post-new.php?post_type=eos_dyn_content' ) ).'">'.esc_html__( 'Create no-cache content','content-no-cache' ).'</a>';
     array_push( $links, $settings_link );
-  	return $links;
+    return $links;
 }
 
-//Register Meta box for shortcode
-add_action( 'add_meta_boxes', function() {
-  add_meta_box( 'eos-content-no-cache',esc_html__( 'Shortcode','content-no-cache' ),'eos_dyn_metabox','eos_dyn_content','normal','high' );
-} );
+//Set the content for the added column in the form table lists
+function eos_dyn_columns_content( $column_name,$post_ID ){
+  if( $column_name == 'shortcode' ){
+    echo ' [content_no_cache id="'.esc_attr( $post_ID ).'"]';
+  }
+}
+
+//Add new column to forms table list
+function eos_dyn_columns_head( $columns ){
+  return array_merge( $columns,array(
+    'shortcode' => esc_html__( 'Shortcode','content-no-cache' ),
+  ) );
+  return $columns;
+}
+
 //Callback to display the shortcode in the metabox field
 function eos_dyn_metabox( $post){
   ?>
   <p><?php esc_html_e( 'Use the following shortcode to include the content:','content-no-cache' ); ?></p>
   <strong style="font-size:30px"><?php eos_dyn_columns_content( 'shortcode',$post->ID ); ?></strong>
   <?php
+}
+
+//It adds custom ajax actions to the FDP Actions Settings Pages
+function eos_dyn_add_fdp_integration( $args ){
+  $args['content-no-cache'] = array(
+      'is_active' => defined( 'EOS_CONTENT_NO_CACHE_PLUGIN_DIR' ),
+      'ajax_actions' => array( 'eos_dyn_get_content' => array( 'description' => __( 'Getting content','content-no-cache' ) ) )
+  );
+  return $args;
 }

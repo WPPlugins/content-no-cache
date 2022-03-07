@@ -1,25 +1,48 @@
-=== Content No Cache ===
+=== Content No Cache: prevent specific content from being cached ===
 Contributors: giuse
-Tags: dynamic content, content no cache
+Tags: dynamic content, no cache
 Requires at least: 4.6
 Tested up to: 5.9
-Stable tag: 0.0.2
+Stable tag: 0.0.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Serve updated dynamic content even when you add it to a page that is served by the cache.
+Serve updated dynamic content even when you add it to a page that is cached.
 
 
 == Description ==
 
 Normally, if a web page is served by the cache, its content will be always the same until the cache is deleted.
 
-By adding the content with the shortcode provided by this plugin you will be able to show dynamic content even on pages served by cache.
+By adding the content with the shortcode provided by Content No Cache, you will be able to show dynamic content even on pages served by cache.
+
+You don’t need this plugin to exclude the entire page from the cache.
+This plugin is to exclude a part of the page from the cache. It's useful if you need to cache a page, but part of that page should not be cached.
+
+
+Imagine you have a page that has this content:
+
+Hello this is some text.
+Another line of text
+Another line of text
+Current day: Monday
+
+if that page is served by cache, the user will always see:
+
+Hello this is some text.
+Another line of text
+Another line of text
+Current day: Monday
+
+If you need that the last line of text is always updated, this plugin will help you.
+The entire page will be served by the cache, but the plugin will get the updated content that you need.
+
 
 == How to show dynamic content with full page cache ==
 * Install Content No Cache
 * Create a new element "Content No Cache"
+* Add to that element all the content that you want to exclude from the cache
 * Copy the shortcode that you will see in the section "Shortcode". It will look like [content_no_cache id="3328"]. The parameter "id" is the ID of the content element (in this example 3328).
 * Add the shortcode to the page where you want to display that content.
 
@@ -28,7 +51,7 @@ By adding the content with the shortcode provided by this plugin you will be abl
 * <a href="https://wordpress.org/plugins/w3-total-cache/">W3 Total Cache</a>
 * <a href="https://wordpress.org/plugins/wp-fastest-cache/">WP Fastest Cache</a>
 * <a href="https://wordpress.org/plugins/wp-optimize/">WP Optimize</a>
-* <a href="https://wordpress.org/plugins/comet-cache/">Comet Cache</a>*
+* <a href="https://wordpress.org/plugins/comet-cache/">Comet Cache</a>
 * <a href="https://wordpress.org/plugins/cache-enabler/">Cache Enabler</a>
 * <a href="https://wordpress.org/plugins/hyper-cache/">Hyper Cache</a>
 * <a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a>
@@ -41,10 +64,15 @@ All of those caching plugins are compatible with Content No Cache. If your favor
 == Main features ==
 * Ultralightweight plugin. The few lines of code will run only where you add the shortcode.
 * No jQuery, no JS libraries, only a couple of lines of pure JavaScript
-* No database queries, no HTTP requests, no bloat
+* No database queries, no extra HTTP requests for external assets, no bloat
 * With a few line of ultralight code you can fully cache the page even if you need dynamic content on that page
 * It provides a shortcode, so you can add it everywhere, no matter the builder
 
+
+== Tips to speed up the process to get the content ==
+* Install <a href="https://wordpress.org/plugins/freesoul-deactivate-plugins/">Freesoul Deactivate Plugins</a>
+* Go to Freesoul Deactivate Plugins => Actions => Content No Cache
+* Disable all the plugins that you don't need to output the content
 
 == Example ==
 You can see Content No Cache in action visiting the blog post <a href="https://josemortellaro.com/exclude-specific-content-from-being-cached/">Exclude specific content from being cached</a>.
@@ -57,6 +85,9 @@ If something doesn't work for you, don't hesitate to open a thread on the <a hre
 
 
 == Changelog ==
+
+= 0.0.3 =
+*Added: integration with <a href="https://wordpress.org/plugins/freesoul-deactivate-plugins/">Freesoul Deactivate Plugins</a>. It's possible now to disable specific plugins whilte getting the content.
 
 = 0.0.2 =
 *Fix: semicolon after content
