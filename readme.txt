@@ -1,9 +1,9 @@
 === Content No Cache: prevent specific content from being cached ===
 Contributors: giuse
-Tags: dynamic content, no cache
+Tags: dynamic content, cache, issues
 Requires at least: 4.6
 Tested up to: 5.9
-Stable tag: 0.0.3
+Stable tag: 0.0.4
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -85,6 +85,9 @@ If something doesn't work for you, don't hesitate to open a thread on the <a hre
 
 
 == Changelog ==
+
+= 0.0.4 =
+*Fix: PHP warning
 
 = 0.0.3 =
 *Added: integration with <a href="https://wordpress.org/plugins/freesoul-deactivate-plugins/">Freesoul Deactivate Plugins</a>. It's possible now to disable specific plugins whilte getting the content.
