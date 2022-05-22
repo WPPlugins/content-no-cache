@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.4
+Version: 0.0.5
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -80,7 +80,7 @@ function eos_dyn_content_shortcode( $atts ){
   if( !isset( $atts['id'] ) ) return;
   $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts['id'] ).'" data-id="'.esc_attr( $atts['id'] ).'"></div>';
   $output .= eos_dyn_inline_script();
-  $output .= '<script>eos_dyn_get_content('.esc_js( absint( $atts['id'] ) ).');</script>';
+  $output .= '<script>var id='.esc_js( absint( $atts['id'] ) ).';eos_dyn_get_content(id,document.getElementsByClassName("eos-dyn-content-" + id));</script>';
   return $output;
 }
 
@@ -89,8 +89,8 @@ function eos_dyn_inline_script(){
   if( $called ) return '';
   $called = true;
   $output ='<script id="eos-dyn-js">';
-  $output .= 'function eos_dyn_get_content(id){';
-  $output .= 'var req = new XMLHttpRequest(),fd=new FormData();els=document.getElementsByClassName("eos-dyn-content-" + id);';
+  $output .= 'function eos_dyn_get_content(id,els){';
+  $output .= 'var req = new XMLHttpRequest(),fd=new FormData();';
   $output .= 'req.onload = function(e){';
   $output .= 'if(this.readyState === 4 && "" !== e.target.responseText){';
   $output .= 'for(i in els){';
