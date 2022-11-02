@@ -2,8 +2,8 @@
 Contributors: giuse
 Tags: dynamic content, cache, issues
 Requires at least: 4.6
-Tested up to: 6.0
-Stable tag: 0.0.5
+Tested up to: 6.1
+Stable tag: 0.0.6
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -57,6 +57,7 @@ The entire page will be served by the cache, but the plugin will get the updated
 * <a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a>
 * <a href="https://wordpress.org/plugins/litespeed-cache/">LiteSpeed Cache</a>
 * <a href="https://wordpress.org/plugins/sg-cachepress/">SiteGround Optmizer</a>
+* <a href="https://wp-rocket.me/">WPRocket</a>
 
 All of those caching plugins are compatible with Content No Cache. If your favorite caching plugin is not compatible for any reason, let us know it
 
@@ -74,10 +75,17 @@ All of those caching plugins are compatible with Content No Cache. If your favor
 * Go to Freesoul Deactivate Plugins => Actions => Content No Cache
 * Disable all the plugins that you don't need to output the content
 
+
 == Example ==
 You can see Content No Cache in action visiting the blog post <a href="https://josemortellaro.com/exclude-specific-content-from-being-cached/">Exclude specific content from being cached</a>.
 You will see a number that is always different when you refresh the page. But the page is served by full page cache.
 In the example it's just a number, but you can output whatever content you want.
+
+
+== Possible conflicts ==
+Some plugins don't load the shortcodes during ajax requests. Because Content No Cache retrieves the content through ajax, in those cases the content will not be displayed properly.
+If you have this kind of issue set the parameter request="remote". In this case the shortcode will look like [content_no_cache id="3328" request="remote"]
+The plugin will retrieve the content in a different way that will be a little slower, but this will solve this kind of conflict.
 
 
 == Help ==
@@ -85,6 +93,10 @@ If something doesn't work for you, don't hesitate to open a thread on the <a hre
 
 
 == Changelog ==
+
+= 0.0.6 =
+*Fix: conflict with <a href="https://wordpress.org/plugins/all-in-one-seo-pack/">All In One SEO</a>
+*Fix: conflict with plugins that don't load shortcodes during ajax requests. Need to set the parameter request="remote" if having issues with the shortcodes
 
 = 0.0.5 =
 *Fix: malfunction if two or more elements are added to the same page

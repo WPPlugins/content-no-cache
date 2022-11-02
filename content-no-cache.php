@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.5
+Version: 0.0.6
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ add_action( 'after_setup_theme',function(){
       'not_found' => __( 'No non-cachable contents were found','exclude-content-from-cache' ),
       'not_found_in_trash' => __( 'No non-cachable contents were found in Trash','exclude-content-from-cache' ),
     ),
-    'public' => false,
+    'public' => isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ),
     'show_ui' => true,
     'show_in_admin_bar' => true,
     'menu_icon' => 'dashicons-tagcloud',
@@ -60,7 +60,7 @@ add_action( 'after_setup_theme',function(){
       'slug' => 'eos_dyn_content'
     ),
     'query_var' => false,
-    'publicly_queryable'  => false,
+    'publicly_queryable'  => isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ),
     'supports' => array(
       'title',
       'editor',
@@ -80,16 +80,17 @@ function eos_dyn_content_shortcode( $atts ){
   if( !isset( $atts['id'] ) ) return;
   $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts['id'] ).'" data-id="'.esc_attr( $atts['id'] ).'"></div>';
   $output .= eos_dyn_inline_script();
-  $output .= '<script>var id='.esc_js( absint( $atts['id'] ) ).';eos_dyn_get_content(id,document.getElementsByClassName("eos-dyn-content-" + id));</script>';
+  $output .= '<script>';
+  $output .= 'var id='.esc_js( absint( $atts['id'] ) );
+  $output .= isset( $atts['request'] ) ? ',request="'.esc_js( esc_attr( $atts['request'] ) ).'";' : ',request="content";';
+  $output .= 'eos_dyn_get_content(id,document.getElementsByClassName("eos-dyn-content-" + id),request);</script>';
   return $output;
 }
 
 function eos_dyn_inline_script(){
-  static $called = false;
-  if( $called ) return '';
-  $called = true;
   $output ='<script id="eos-dyn-js">';
-  $output .= 'function eos_dyn_get_content(id,els){';
+  $output .= 'if(typeof(eos_dyn_get_content) !== "function") {';
+  $output .= 'function eos_dyn_get_content(id,els,request){';
   $output .= 'var req = new XMLHttpRequest(),fd=new FormData();';
   $output .= 'req.onload = function(e){';
   $output .= 'if(this.readyState === 4 && "" !== e.target.responseText){';
@@ -97,8 +98,10 @@ function eos_dyn_inline_script(){
   $output .= 'els[i].outerHTML = e.target.responseText;';
   $output .= '}}};';
   $output .= 'fd.append("id",id);';
+  $output .= 'fd.append("request",request);';
   $output .= 'req.open("POST","'.esc_js( admin_url( 'admin-ajax.php' ) ).'?action=eos_dyn_get_content",true);';
   $output .= 'req.send(fd);';
+  $output .= '}';
   $output .= '}';
   $output .= '</script>';
   return $output;
@@ -153,4 +156,14 @@ function eos_dyn_add_fdp_integration( $args ){
       'ajax_actions' => array( 'eos_dyn_get_content' => array( 'description' => __( 'Getting content','content-no-cache' ) ) )
   );
   return $args;
+}
+
+if( isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ) ){
+  add_filter( 'template_include',function( $template ){
+    $cnc_template = EOS_CONTENT_NO_CACHE_PLUGIN_DIR.'/inc/eos-dyn-template.php';
+    if( file_exists( $cnc_template ) ){
+      return $cnc_template;
+    }
+    return $template;
+  } );
 }
