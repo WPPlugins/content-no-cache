@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.6
+Version: 0.0.7
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -25,6 +25,9 @@ define( 'EOS_CONTENT_NO_CACHE_PLUGIN_DIR', untrailingslashit( dirname( __FILE__ 
 
 add_action( 'after_setup_theme',function(){
   //add costum post non-cachable content
+  $public =
+    ( isset( $_GET['et_fb'] ) && 1 === absint( $_GET['et_fb'] ) )
+    || ( isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ) );
   register_post_type( 'eos_dyn_content', array(
     'label' => __( 'Content No Cache','exclude-content-from-cache' ),
     'labels' => array(
@@ -37,7 +40,7 @@ add_action( 'after_setup_theme',function(){
       'not_found' => __( 'No non-cachable contents were found','exclude-content-from-cache' ),
       'not_found_in_trash' => __( 'No non-cachable contents were found in Trash','exclude-content-from-cache' ),
     ),
-    'public' => isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ),
+    'public' => $public,
     'show_ui' => true,
     'show_in_admin_bar' => true,
     'menu_icon' => 'dashicons-tagcloud',
@@ -60,14 +63,14 @@ add_action( 'after_setup_theme',function(){
       'slug' => 'eos_dyn_content'
     ),
     'query_var' => false,
-    'publicly_queryable'  => isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ),
+    'publicly_queryable'  => $public,
     'supports' => array(
       'title',
       'editor',
       'revisions',
     )
   ) );
-} );
+},10 );
 
 if( wp_doing_ajax() && isset( $_REQUEST['action'] ) && false !== strpos( sanitize_text_field( $_REQUEST['action'] ),'eos_dyn_') ){
   require_once EOS_CONTENT_NO_CACHE_PLUGIN_DIR.'/inc/eos-dyn-ajax.php';
@@ -167,3 +170,9 @@ if( isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'
     return $template;
   } );
 }
+
+add_action( 'after_setup_theme',function() {
+  if( defined( 'ET_BUILDER_THEME' ) || defined( 'ET_BUILDER_PLUGIN_DIR' ) ){
+    require EOS_CONTENT_NO_CACHE_PLUGIN_DIR.'/integrations/cnc-divi.php';
+  }
+},20 );
