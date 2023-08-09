@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.7
+Version: 0.0.8
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -82,7 +82,7 @@ add_shortcode( 'no_cache_content','eos_dyn_content_shortcode' );
 function eos_dyn_content_shortcode( $atts ){
   if( !isset( $atts['id'] ) ) return;
   $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts['id'] ).'" data-id="'.esc_attr( $atts['id'] ).'"></div>';
-  $output .= eos_dyn_inline_script();
+  $output .= eos_dyn_inline_script( isset( $atts['current_user'] ) && in_array( $atts['current_user'],array( 'true','yes','1' ) ) );
   $output .= '<script>';
   $output .= 'var id='.esc_js( absint( $atts['id'] ) );
   $output .= isset( $atts['request'] ) ? ',request="'.esc_js( esc_attr( $atts['request'] ) ).'";' : ',request="content";';
@@ -90,8 +90,9 @@ function eos_dyn_content_shortcode( $atts ){
   return $output;
 }
 
-function eos_dyn_inline_script(){
+function eos_dyn_inline_script( $current_user = false ){
   $output ='<script id="eos-dyn-js">';
+  $output .= 'window.cnc_evt = new Event("content_no_cache_added");';
   $output .= 'if(typeof(eos_dyn_get_content) !== "function") {';
   $output .= 'function eos_dyn_get_content(id,els,request){';
   $output .= 'var req = new XMLHttpRequest(),fd=new FormData();';
@@ -99,9 +100,14 @@ function eos_dyn_inline_script(){
   $output .= 'if(this.readyState === 4 && "" !== e.target.responseText){';
   $output .= 'for(i in els){';
   $output .= 'els[i].outerHTML = e.target.responseText;';
+  $output .= 'document.dispatchEvent(window.cnc_evt);';
   $output .= '}}};';
   $output .= 'fd.append("id",id);';
   $output .= 'fd.append("request",request);';
+  if( $current_user ){
+    $output .= 'fd.append("current_user","true");';
+    $output .= 'fd.append("headers",'.wp_json_encode( getallheaders() ).');';
+  }
   $output .= 'req.open("POST","'.esc_js( admin_url( 'admin-ajax.php' ) ).'?action=eos_dyn_get_content",true);';
   $output .= 'req.send(fd);';
   $output .= '}';

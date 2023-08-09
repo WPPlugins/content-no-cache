@@ -1,9 +1,10 @@
 === Content No Cache: prevent specific content from being cached ===
 Contributors: giuse
+Donate link: https://buymeacoffee.com/josem
 Tags: dynamic content, cache, issues
 Requires at least: 4.6
-Tested up to: 6.1
-Stable tag: 0.0.7
+Tested up to: 6.3
+Stable tag: 0.0.8
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -13,12 +14,12 @@ Serve updated dynamic content even when you add it to a page that is cached.
 
 == Description ==
 
-Normally, if a web page is served by the cache, its content will be always the same until the cache is deleted.
+Normally, if a web page is served by the <a href="https://wordpress.org/plugins/search/cache/">cache</a>, its content will be always the same until the cache is deleted.
 
 By adding the content with the shortcode provided by Content No Cache, you will be able to show dynamic content even on pages served by cache.
 
-You don’t need this plugin to exclude the entire page from the cache.
-This plugin is to exclude a part of the page from the cache. It's useful if you need to cache a page, but part of that page should not be cached.
+You don’t need this plugin to exclude the entire page from the <a href="https://wordpress.org/plugins/search/cache/">cache</a>.
+This plugin is to exclude a part of the page from the <a href="https://wordpress.org/plugins/search/cache/">cache</a>. It's useful if you need to cache a page, but part of that page should not be cached.
 
 
 Imagine you have a page that has this content:
@@ -47,7 +48,7 @@ The entire page will be served by the cache, but the plugin will get the updated
 * Add the shortcode to the page where you want to display that content.
 
 
-== Compatible caching plugins tested with Content No Cache ==
+== Compatible <a href="https://wordpress.org/plugins/search/cache/">caching plugins</a> tested with Content No Cache ==
 * <a href="https://wordpress.org/plugins/w3-total-cache/">W3 Total Cache</a>
 * <a href="https://wordpress.org/plugins/wp-fastest-cache/">WP Fastest Cache</a>
 * <a href="https://wordpress.org/plugins/wp-optimize/">WP Optimize</a>
@@ -93,6 +94,11 @@ If something doesn't work for you, don't hesitate to open a thread on the <a hre
 
 
 == Changelog ==
+
+
+= 0.0.8 =
+*Added: content_no_cache_added JavaScript event
+*Added: hooks for future PRO version
 
 = 0.0.7 =
 *Added: integration with Divi Builder

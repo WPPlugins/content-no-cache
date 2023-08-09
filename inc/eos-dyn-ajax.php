@@ -10,7 +10,14 @@ function eos_dyn_get_content(){
     exit;
   }
   if( isset( $_POST['request'] ) && 'remote' === $_POST['request'] ){
-    $response = wp_remote_get( add_query_arg( 'cnc',sanitize_text_field( md5( ABSPATH ) ),get_the_permalink( absint( $_POST['id'] ) ) ) );
+    $args = array( 'timeout' => 5,'sslverify' => false );
+    if( isset( $_POST['current_user'] ) && in_array( $_POST['current_user'],array( 'true','yes','1' ) ) && isset( $_POST['headers'] ) ){
+      $args = eos_dyn_user_headers( $args,true );
+    }
+    $response = wp_remote_get(
+      add_query_arg( 'cnc',sanitize_text_field( md5( ABSPATH ) ),get_the_permalink( absint( $_POST['id'] ) ) )
+      ,$args
+    );
     if( !is_wp_error( $response ) ){
       echo wp_remote_retrieve_body( $response );
     }
@@ -25,4 +32,36 @@ function eos_dyn_get_content(){
   }
   die();
   exit;
+}
+
+function eos_dyn_user_headers( $args,$admin = true ){
+	$cookies = array();
+	if( $admin ){
+		foreach ( $_COOKIE as $name => $value ) {
+			$cookies[sanitize_key( $name )] = sanitize_text_field( $value );
+		}
+	}
+	$headers = false;
+	if( isset( $_POST['headers'] ) && !empty( $_POST['headers'] ) ){
+		$headers = json_decode( sanitize_text_field( stripslashes( $_POST['headers'] ) ),true );
+	}
+	if( $headers ){
+		$args['headers'] = $headers;
+	}
+	else{
+		if( isset( $_SERVER['HTTP_AUTHORIZATION'] ) && !empty( $_SERVER['HTTP_AUTHORIZATION'] ) ){
+			$args['headers'] = array(
+					'Authorization' => sanitize_text_field( $_SERVER['HTTP_AUTHORIZATION'] )
+			);
+		}
+		elseif( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) && !empty( $_SERVER['PHP_AUTH_USER'] ) ){
+			$credentials = base64_encode( $_SERVER['PHP_AUTH_USER'].':'.$_SERVER['PHP_AUTH_PW'] );
+			$args['headers'] = array(
+				'Authorization' => sanitize_text_field( 'Basic '.$credentials )
+			);
+		}
+	}
+	$args['headers']['Accept-Encoding'] = 'gzip, deflate';
+	$args['cookies'] = $cookies;
+	return $args;
 }
