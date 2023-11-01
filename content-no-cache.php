@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.0.8.beta-1
+Version: 0.1.0
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -82,27 +82,36 @@ add_shortcode( 'no_cache_content','eos_dyn_content_shortcode' );
 function eos_dyn_content_shortcode( $atts ){
   if( !isset( $atts['id'] ) ) return;
   $output = '<div class="eos-dyn-content eos-dyn-content-'.esc_attr( $atts['id'] ).'" data-id="'.esc_attr( $atts['id'] ).'"></div>';
-  $output .= eos_dyn_inline_script( isset( $atts['current_user'] ) && in_array( $atts['current_user'],array( 'true','yes','1' ) ) );
+  $output .= eos_dyn_inline_script( esc_attr( $atts['id'] ), isset( $atts['current_user'] ) && in_array( $atts['current_user'],array( 'true','yes','1' ) ), isset( $atts['vars'] ) ? $atts['vars'] : false );
   $output .= '<script>';
-  $output .= 'var id='.esc_js( absint( $atts['id'] ) );
-  $output .= isset( $atts['request'] ) ? ',request="'.esc_js( esc_attr( $atts['request'] ) ).'";' : ',request="content";';
+  $output .= 'var id="'.esc_js( esc_attr( $atts['id'] ) ) . '"';
+  $output .= isset( $atts['request'] ) ? ',request="'.esc_js( esc_attr( $atts['request'] ) ).'";' : ',request="content"';
+  $output .= isset( $atts['vars'] ) ? ',vars="'.esc_js( esc_attr( $atts['vars'] ) ).'";' : ',vars=false;';
   $output .= 'eos_dyn_get_content(id,document.getElementsByClassName("eos-dyn-content-" + id),request);</script>';
   return $output;
 }
 
-function eos_dyn_inline_script( $current_user = false ){
-  $output ='<script id="eos-dyn-js">';
+function eos_dyn_inline_script( $cnc_id, $current_user = false, $vars = false ){
+  $output = '<style id="cnc-css">.eos-dyn-content{min-height:120px;background-image:url('.includes_url( '/images/spinner.gif' ).');background-repeat:no-repeat;background-size:32px 32px;background-position:center}</style>';
+  $output .='<script id="eos-dyn-js">';
   $output .= 'window.cnc_evt = new Event("content_no_cache_added");';
   $output .= 'if(typeof(eos_dyn_get_content) !== "function") {';
   $output .= 'function eos_dyn_get_content(id,els,request){';
   $output .= 'var req = new XMLHttpRequest(),fd=new FormData();';
+  $output .= 'req.withCredentials = true;';
   $output .= 'req.onload = function(e){';
   $output .= 'if(this.readyState === 4 && "" !== e.target.responseText){';
+  $output .= 'document.body.className = document.body.className.replace(" cnc-added","") + " cnc-added";';
   $output .= 'for(i in els){';
   $output .= 'els[i].outerHTML = e.target.responseText;';
   $output .= 'document.dispatchEvent(window.cnc_evt);';
   $output .= '}}};';
   $output .= 'fd.append("id",id);';
+  if( $vars && ! empty( $vars ) ) {
+    foreach( explode( ',', $vars ) as $var ) {
+      $output .= 'fd.append("' . esc_js( esc_attr( $var ) ) . '", "' . sanitize_text_field( apply_filters( 'content_no_cache_var_' . sanitize_key( $var ), '', $cnc_id ) ) . '");';
+    }
+  }
   $output .= 'fd.append("request",request);';
   if( $current_user ){
     $output .= 'fd.append("current_user","true");';
@@ -115,7 +124,6 @@ function eos_dyn_inline_script( $current_user = false ){
   $output .= '</script>';
   return $output;
 }
-
 
 if( is_admin() ){
   add_filter('manage_eos_dyn_content_posts_columns', 'eos_dyn_columns_head');
@@ -130,7 +138,8 @@ if( is_admin() ){
 
 //It adds a settings link to the action links in the plugins page
 function eos_dyn_plugin_add_settings_link( $links ) {
-    $settings_link = '<a class="eos-dp-setts" href="'.esc_attr( admin_url( 'post-new.php?post_type=eos_dyn_content' ) ).'">'.esc_html__( 'Create no-cache content','content-no-cache' ).'</a>';
+    $settings_link = '<a class="eos-cnc-setts" href="'.esc_attr( admin_url( 'post-new.php?post_type=eos_dyn_content' ) ).'">'.esc_html__( 'Create no-cache content','content-no-cache' ).'</a>';
+    $settings_link .= ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_pro" rel="noopener" href="https://shop.josemortellaro.com/downloads/content-no-cache/">'. __( 'Upgrade','content-no-cache' ). ' <span style="position:relative;top:-10px;' . ( is_rtl() ? 'right' : 'left' ) . ':-6px;display:inline-block">👑</span></a>';
     array_push( $links, $settings_link );
     return $links;
 }

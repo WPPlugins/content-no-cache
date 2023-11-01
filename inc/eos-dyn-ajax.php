@@ -5,30 +5,45 @@ add_action( 'wp_ajax_eos_dyn_get_content','eos_dyn_get_content' );
 add_action( 'wp_ajax_nopriv_eos_dyn_get_content','eos_dyn_get_content' );
 //Ajax function to retrieve the dynamic content
 function eos_dyn_get_content(){
-  if( !isset( $_POST['id'] ) || 0 === absint( $_POST['id'] ) ){
+  if( !isset( $_POST['id'] ) || empty( $_POST['id'] ) ){
     die();
     exit;
   }
-  if( isset( $_POST['request'] ) && 'remote' === $_POST['request'] ){
-    $args = array( 'timeout' => 5,'sslverify' => false );
-    if( isset( $_POST['current_user'] ) && in_array( $_POST['current_user'],array( 'true','yes','1' ) ) && isset( $_POST['headers'] ) ){
-      $args = eos_dyn_user_headers( $args,true );
+  if( absint( $_POST['id'] ) > 0 ) {
+    if( isset( $_POST['request'] ) && 'remote' === $_POST['request'] ){
+      $args = array( 'timeout' => 5,'sslverify' => false );
+      if( isset( $_POST['current_user'] ) && in_array( $_POST['current_user'],array( 'true','yes','1' ) ) && isset( $_POST['headers'] ) ){
+        $args = eos_dyn_user_headers( $args,true );
+      }
+      $response = wp_remote_get(
+        add_query_arg( array( 'cnc' => sanitize_text_field( md5( ABSPATH ) ),'cncpid' => absint( $_POST['id'] ) ),get_the_permalink( absint( $_POST['id'] ) ) )
+        ,$args
+      );
+      if( !is_wp_error( $response ) ){
+        do_action( 'content_no_cache_before_sending_content',sanitize_text_field( $_POST['id'] ), $_POST );
+        echo apply_filters( 'content_no_cache_output', wp_remote_retrieve_body( $response ), absint( $_POST['id'] ) );
+      }
     }
-    $response = wp_remote_get(
-      add_query_arg( 'cnc',sanitize_text_field( md5( ABSPATH ) ),get_the_permalink( absint( $_POST['id'] ) ) )
-      ,$args
-    );
-    if( !is_wp_error( $response ) ){
-      echo wp_remote_retrieve_body( $response );
+    else{
+      $post = get_post( absint( $_POST['id'] ) );
+      if( $post ){
+        if( class_exists( 'WPBMap' ) ) WPBMap::addAllMappedShortcodes();
+        if( class_exists( 'EOSBMap' ) ) EOSBMap::addAllMappedShortcodes();
+        if( class_exists("\\Elementor\\Plugin" ) ) {
+            $contentElementor = "";
+            $pluginElementor = \Elementor\Plugin::instance();
+            $contentElementor = $pluginElementor->frontend->get_builder_content_for_display( absint( $_POST['id'] ),true );
+            echo $contentElementor;
+        }
+        else{
+          do_action( 'content_no_cache_before_sending_content',sanitize_text_field( $_POST['id'] ), $_POST );
+          echo apply_filters( 'content_no_cache_output', do_shortcode( apply_filters( 'the_content',$post->post_content ) ), absint( $_POST['id'] ) );
+        }
+      }
     }
   }
-  else{
-    $post = get_post( absint( $_POST['id'] ) );
-    if( $post ){
-      if( class_exists( 'WPBMap' ) ) WPBMap::addAllMappedShortcodes();
-      if( class_exists( 'EOSBMap' ) ) EOSBMap::addAllMappedShortcodes();
-      echo do_shortcode( apply_filters( 'the_content',$post->post_content ) );
-    }
+  elseif( function_exists( sanitize_key( $_POST['id'] ) ) ) {
+    call_user_func( sanitize_key( $_POST['id'] ) );
   }
   die();
   exit;
