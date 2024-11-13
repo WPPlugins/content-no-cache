@@ -2,8 +2,8 @@
 Contributors: giuse
 Tags: dynamic content, cache, issues
 Requires at least: 4.6
-Tested up to: 6.2
-Stable tag: 0.1.0.beta-1
+Tested up to: 6.7
+Stable tag: 0.1.1
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -93,6 +93,9 @@ If something doesn't work for you, don't hesitate to open a thread on the <a hre
 
 
 == Changelog ==
+
+= 0.1.1 =
+* Fix: content not showing with request="remote"
 
 = 0.1.0 =
 * Added: integration with Elementor
