@@ -16,29 +16,43 @@ function eos_dyn_get_content(){
         $args = eos_dyn_user_headers( $args,true );
       }
       $response = wp_remote_get(
-        add_query_arg( array( 'cnc' => sanitize_text_field( md5( ABSPATH ) ),'cncpid' => absint( $_POST['id'] ) ),get_the_permalink( absint( $_POST['id'] ) ) )
-        ,$args
+        add_query_arg( array( 'cnc' => sanitize_text_field( md5( ABSPATH ) ),'cncpid' => absint( $_POST['id'] ) ), get_the_permalink( absint( $_POST['id'] ) ) )
+        , $args
       );
-      if( !is_wp_error( $response ) ){
-        do_action( 'content_no_cache_before_sending_content',sanitize_text_field( $_POST['id'] ), $_POST );
-        echo apply_filters( 'content_no_cache_output', wp_remote_retrieve_body( $response ), absint( $_POST['id'] ) );
+      if( ! is_wp_error( $response ) ){
+        do_action( 'content_no_cache_before_sending_content', sanitize_text_field( $_POST['id'] ), $_POST );
+        echo apply_filters( 'content_no_cache_output', wp_remote_retrieve_body( $response ), absint( $_POST['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
       }
     }
     else{
       $post = get_post( absint( $_POST['id'] ) );
-      if( $post ){
+      if( $post && is_object( $post ) && isset( $post->post_status ) && ( 'publish' === $post->post_status || current_user_can('edit_post', $post->ID ) ) ) {
         if( class_exists( 'WPBMap' ) ) WPBMap::addAllMappedShortcodes();
         if( class_exists( 'EOSBMap' ) ) EOSBMap::addAllMappedShortcodes();
         if( class_exists("\\Elementor\\Plugin" ) ) {
             $contentElementor = "";
             $pluginElementor = \Elementor\Plugin::instance();
             $contentElementor = $pluginElementor->frontend->get_builder_content_for_display( absint( $_POST['id'] ),true );
-            echo $contentElementor;
+            echo $contentElementor; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }
         else{
           do_action( 'content_no_cache_before_sending_content',sanitize_text_field( $_POST['id'] ), $_POST );
-          echo apply_filters( 'content_no_cache_output', do_shortcode( apply_filters( 'the_content',$post->post_content ) ), absint( $_POST['id'] ) );
+          $post_content = $post->post_content;
+          if( apply_filters( 'content_no_cache_clean_shortcodes', false ) ) {
+            $pattern = '/\[.*[^\[]\w+.*\]/';
+            preg_match_all( $pattern, $post_content, $matches );
+            foreach( $matches as $match ) {
+              if( ! empty( $match ) && ! empty( $match[0] ) ) {
+                $post_content = str_replace( $match[0], strip_tags( $match[0] ), $post_content );
+              }
+            }
+          }
+          echo apply_filters( 'content_no_cache_output', do_shortcode( apply_filters( 'the_content', $post_content ) ), absint( $_POST['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }
+      }
+      else{
+        /* translators: output when the content of the post is not public. */
+        esc_html_e( 'Private content', 'content-no-cache' );
       }
     }
   }

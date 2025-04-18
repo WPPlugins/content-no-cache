@@ -1,12 +1,12 @@
 <?php
 /*
 Plugin Name: Content No Cache
-Description: Prevent page cache from loading dynamic content
+Description: Serve uncached partial content even when you add it to a page that is fully cached.
 Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.1.1
+Version: 0.1.3
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -23,22 +23,23 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly
 //Definitions
 define( 'EOS_CONTENT_NO_CACHE_PLUGIN_DIR', untrailingslashit( dirname( __FILE__ ) ) );
 
-add_action( 'after_setup_theme',function(){
-  //add costum post non-cachable content
+add_action( 'init',function() {
+  // add costum post non-cachable content.
   $public =
     ( isset( $_GET['et_fb'] ) && 1 === absint( $_GET['et_fb'] ) )
     || ( isset( $_GET['cnc'] ) && md5( ABSPATH ) === sanitize_text_field( $_GET['cnc'] ) );
   register_post_type( 'eos_dyn_content', array(
-    'label' => __( 'Content No Cache','exclude-content-from-cache' ),
+    'label' => __( 'Content No Cache','content-no-cache' ),
     'labels' => array(
-      'singular_name' => __( 'Content No Cache','exclude-content-from-cache' ),
-      'add_new_item' => __( 'Add a new non-cachable content','exclude-content-from-cache' ),
-      'edit_item' => __( 'Edit non-cachable content','exclude-content-from-cache' ),
-      'new_item' => __( 'New non-cachable content','exclude-content-from-cache' ),
-      'view_item' => __( 'Show','exclude-content-from-cache' ),
-      'search_items' => __( 'Search for non-cachable content','exclude-content-from-cache' ),
-      'not_found' => __( 'No non-cachable contents were found','exclude-content-from-cache' ),
-      'not_found_in_trash' => __( 'No non-cachable contents were found in Trash','exclude-content-from-cache' ),
+      'singular_name' => __( 'Content No Cache','content-no-cache' ),
+      'add_new_item' => __( 'Add new','content-no-cache' ),
+      'add_new' => __( 'Add new CNC','content-no-cache' ),
+      'edit_item' => __( 'Edit non-cachable content','content-no-cache' ),
+      'new_item' => __( 'New CNC','content-no-cache' ),
+      'view_item' => __( 'Show','content-no-cache' ),
+      'search_items' => __( 'Search for non-cachable content','content-no-cache' ),
+      'not_found' => __( 'No non-cachable contents were found','content-no-cache' ),
+      'not_found_in_trash' => __( 'No non-cachable contents were found in Trash','content-no-cache' ),
     ),
     'public' => $public,
     'show_ui' => true,
@@ -92,7 +93,10 @@ function eos_dyn_content_shortcode( $atts ){
 }
 
 function eos_dyn_inline_script( $cnc_id, $current_user = false, $vars = false ){
-  $output = '<style id="cnc-css">.eos-dyn-content{min-height:120px;background-image:url('.includes_url( '/images/spinner.gif' ).');background-repeat:no-repeat;background-size:32px 32px;background-position:center}</style>';
+  $output = '';
+  if( apply_filters( 'content_no_cache_loading_style', true ) ) {
+    $output .= '<style id="cnc-css">.eos-dyn-content{min-height:120px;background-image:url('.includes_url( '/images/spinner.gif' ).');background-repeat:no-repeat;background-size:32px 32px;background-position:center}</style>';
+  }
   $output .='<script id="eos-dyn-js">';
   $output .= 'window.cnc_evt = new Event("content_no_cache_added");';
   $output .= 'if(typeof(eos_dyn_get_content) !== "function") {';
@@ -138,8 +142,7 @@ if( is_admin() ){
 
 //It adds a settings link to the action links in the plugins page
 function eos_dyn_plugin_add_settings_link( $links ) {
-    $settings_link = '<a class="eos-cnc-setts" href="'.esc_attr( admin_url( 'post-new.php?post_type=eos_dyn_content' ) ).'">'.esc_html__( 'Create no-cache content','content-no-cache' ).'</a>';
-    $settings_link .= ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_pro" rel="noopener" href="https://shop.josemortellaro.com/downloads/content-no-cache/">'. __( 'Upgrade','content-no-cache' ). ' <span style="position:relative;top:-10px;' . ( is_rtl() ? 'right' : 'left' ) . ':-6px;display:inline-block">👑</span></a>';
+    $settings_link .= ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_pro" rel="noopener" href="https://shop.josemortellaro.com/downloads/content-no-cache/">'. __( 'Go Pro','content-no-cache' ) . '</a>';
     array_push( $links, $settings_link );
     return $links;
 }
@@ -162,7 +165,7 @@ function eos_dyn_columns_head( $columns ){
 //Callback to display the shortcode in the metabox field
 function eos_dyn_metabox( $post){
   ?>
-  <p><?php esc_html_e( 'Use the following shortcode to include the content:','content-no-cache' ); ?></p>
+  <p><?php esc_html_e( 'Use the following shortcode on the page where you want the uncached content.','content-no-cache' ); ?></p>
   <strong style="font-size:30px"><?php eos_dyn_columns_content( 'shortcode',$post->ID ); ?></strong>
   <?php
 }

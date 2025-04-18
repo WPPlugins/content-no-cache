@@ -1,14 +1,14 @@
-=== Content No Cache: prevent specific content from being cached ===
+=== Content No Cache | Serve uncached partial content even when you add it to a page that is fully cached. ===
 Contributors: giuse
 Tags: dynamic content, cache, issues
 Requires at least: 4.6
-Tested up to: 6.7
-Stable tag: 0.1.1
+Tested up to: 6.8
+Stable tag: 0.1.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Serve updated dynamic content even when you add it to a page that is cached.
+Serve uncached partial content even when you add it to a page that is fully cached.
 
 
 == Description ==
@@ -56,10 +56,18 @@ The entire page will be served by the cache, but the plugin will get the updated
 * <a href="https://wordpress.org/plugins/hyper-cache/">Hyper Cache</a>
 * <a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a>
 * <a href="https://wordpress.org/plugins/litespeed-cache/">LiteSpeed Cache</a>
-* <a href="https://wordpress.org/plugins/sg-cachepress/">SiteGround Optmizer</a>
+* <a href="https://wordpress.org/plugins/sg-cachepress/">Speed Optmizer</a>
 * <a href="https://wp-rocket.me/">WPRocket</a>
 
 All of those caching plugins are compatible with Content No Cache. If your favorite caching plugin is not compatible for any reason, let us know it
+
+== Compatible CDNs ==
+* <a href="https://www.cloudflare.com/">Cloudflare</a>
+* <a href="https://bunny.net/cdn/">BunnyCDN</a>
+* <a href="https://www.stackpath.com/">StackPath</a>
+* <a href="https://www.keycdn.com/">KeyCDN</a>
+* <a href="https://www.fastly.com/">Fastly</a>
+* <a href="https://aws.amazon.com/cloudfront/">CloudFront</a>
 
 
 == Main features ==
@@ -90,9 +98,17 @@ The plugin will retrieve the content in a different way that will be a little sl
 
 == Help ==
 If something doesn't work for you, don't hesitate to open a thread on the <a href="https://wordpress.org/support/plugin/content-no-cache/">Support Forum</a>
+Please, before posting enable the debugging in wp-config.php. Need a step-by-step guide? Read <a href="https://freesoul-deactivate-plugins.com/how-to-enable-debugging-in-wordpress-a-step-by-step-guide/">this detailed tutorial</a> on <a href="https://freesoul-deactivate-plugins.com/how-to-enable-debugging-in-wordpress-a-step-by-step-guide/">how to enable debugging in WordPress</a> to learn more.
 
 
 == Changelog ==
+
+= 0.1.3 =
+* Fix: The non-published CNC elements were also fetchable. Vulnerability found by Francesco Carlucci.
+
+= 0.1.2 =
+* Fix: CNC post types not deleted on plugin deletion
+* Added: filter hook to don't add the loading style
 
 = 0.1.1 =
 * Fix: content not showing with request="remote"
