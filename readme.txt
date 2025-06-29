@@ -3,7 +3,7 @@ Contributors: giuse
 Tags: dynamic content, cache, issues
 Requires at least: 4.6
 Tested up to: 6.8
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -13,95 +13,102 @@ Serve uncached partial content even when you add it to a page that is fully cach
 
 == Description ==
 
-Normally, if a web page is served by the <a href="https://wordpress.org/plugins/search/cache/">cache</a>, its content will be always the same until the cache is deleted.
+Normally, if a web page is served by the <a href="https://wordpress.org/plugins/search/cache/">cache</a>, its content will always be the same until the cache is cleared.
 
-By adding the content with the shortcode provided by Content No Cache, you will be able to show dynamic content even on pages served by cache.
+By using the shortcode provided by Content No Cache, you can display dynamic content even on pages served by cache.
 
-You don’t need this plugin to exclude the entire page from the <a href="https://wordpress.org/plugins/search/cache/">cache</a>.
-This plugin is to exclude a part of the page from the <a href="https://wordpress.org/plugins/search/cache/">cache</a>. It's useful if you need to cache a page, but part of that page should not be cached.
+You don’t need this plugin to exclude an entire page from the <a href="https://wordpress.org/plugins/search/cache/">cache</a>.
+This plugin is intended to exclude **only a portion** of the page from the cache. It’s useful when a page needs to be cached, but part of its content must remain dynamic.
 
+**Example scenario:**
 
-Imagine you have a page that has this content:
+Suppose you have a page with this content:
 
-Hello this is some text.
-Another line of text
-Another line of text
+Hello, this is some text.  
+Another line of text  
+Another line of text  
 Current day: Monday
 
-if that page is served by cache, the user will always see:
+If the page is cached, the user will always see:
 
-Hello this is some text.
-Another line of text
-Another line of text
+Hello, this is some text.  
+Another line of text  
+Another line of text  
 Current day: Monday
 
-If you need that the last line of text is always updated, this plugin will help you.
-The entire page will be served by the cache, but the plugin will get the updated content that you need.
+If you need the last line to show the current day dynamically, this plugin can help.  
+The rest of the page will be served from cache, but the plugin will update only the part you specify.
 
+You can also uncache a portion of content by targeting a CSS class.
 
-== How to show dynamic content with full page cache ==
-* Install Content No Cache
-* Create a new element "Content No Cache"
-* Add to that element all the content that you want to exclude from the cache
-* Copy the shortcode that you will see in the section "Shortcode". It will look like [content_no_cache id="3328"]. The parameter "id" is the ID of the content element (in this example 3328).
-* Add the shortcode to the page where you want to display that content.
-
+If you want to exclude the output of a shortcode from the cache (e.g. from another plugin), just add that shortcode to the list of uncached shortcodes.  
+Alternatively, add the parameter `uncache="true"` to the shortcode, e.g.:  
+`[contact_form id="1" uncache="true"]`
 
 == Compatible <a href="https://wordpress.org/plugins/search/cache/">caching plugins</a> tested with Content No Cache ==
-* <a href="https://wordpress.org/plugins/w3-total-cache/">W3 Total Cache</a>
-* <a href="https://wordpress.org/plugins/wp-fastest-cache/">WP Fastest Cache</a>
-* <a href="https://wordpress.org/plugins/wp-optimize/">WP Optimize</a>
-* <a href="https://wordpress.org/plugins/comet-cache/">Comet Cache</a>
-* <a href="https://wordpress.org/plugins/cache-enabler/">Cache Enabler</a>
-* <a href="https://wordpress.org/plugins/hyper-cache/">Hyper Cache</a>
-* <a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a>
-* <a href="https://wordpress.org/plugins/litespeed-cache/">LiteSpeed Cache</a>
-* <a href="https://wordpress.org/plugins/sg-cachepress/">Speed Optmizer</a>
-* <a href="https://wp-rocket.me/">WPRocket</a>
 
-All of those caching plugins are compatible with Content No Cache. If your favorite caching plugin is not compatible for any reason, let us know it
+* <a href="https://wordpress.org/plugins/w3-total-cache/">W3 Total Cache</a>  
+* <a href="https://wordpress.org/plugins/wp-fastest-cache/">WP Fastest Cache</a>  
+* <a href="https://wordpress.org/plugins/wp-optimize/">WP Optimize</a>  
+* <a href="https://wordpress.org/plugins/comet-cache/">Comet Cache</a>  
+* <a href="https://wordpress.org/plugins/cache-enabler/">Cache Enabler</a>  
+* <a href="https://wordpress.org/plugins/hyper-cache/">Hyper Cache</a>  
+* <a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a>  
+* <a href="https://wordpress.org/plugins/litespeed-cache/">LiteSpeed Cache</a>  
+* <a href="https://wordpress.org/plugins/sg-cachepress/">SiteGround Optimizer</a>  
+* <a href="https://wp-rocket.me/">WP Rocket</a>
 
-== Compatible CDNs ==
-* <a href="https://www.cloudflare.com/">Cloudflare</a>
-* <a href="https://bunny.net/cdn/">BunnyCDN</a>
-* <a href="https://www.stackpath.com/">StackPath</a>
-* <a href="https://www.keycdn.com/">KeyCDN</a>
-* <a href="https://www.fastly.com/">Fastly</a>
-* <a href="https://aws.amazon.com/cloudfront/">CloudFront</a>
+All of the above caching plugins are compatible with Content No Cache.  
+If your preferred caching plugin is not compatible, let us know.
 
 
-== Main features ==
-* Ultralightweight plugin. The few lines of code will run only where you add the shortcode.
-* No jQuery, no JS libraries, only a couple of lines of pure JavaScript
-* No database queries, no extra HTTP requests for external assets, no bloat
-* With a few line of ultralight code you can fully cache the page even if you need dynamic content on that page
-* It provides a shortcode, so you can add it everywhere, no matter the builder
+== Main Features ==
+
+* Ultra-lightweight plugin – only runs where the shortcode is used  
+* No jQuery, no JS libraries – just a few lines of pure JavaScript  
+* No database queries, no extra HTTP requests, no bloat  
+* Enables full-page caching even with dynamic content  
+* Shortcode-based – works with any builder or editor
 
 
-== Tips to speed up the process to get the content ==
-* Install <a href="https://wordpress.org/plugins/freesoul-deactivate-plugins/">Freesoul Deactivate Plugins</a>
-* Go to Freesoul Deactivate Plugins => Actions => Content No Cache
-* Disable all the plugins that you don't need to output the content
+== Tips to Speed Up the Content Fetching Process ==
+
+* Install <a href="https://wordpress.org/plugins/freesoul-deactivate-plugins/">Freesoul Deactivate Plugins</a>  
+* Navigate to: Freesoul Deactivate Plugins => Actions => Content No Cache  
+* Disable all plugins that are not needed to generate the uncached content
 
 
 == Example ==
-You can see Content No Cache in action visiting the blog post <a href="https://josemortellaro.com/exclude-specific-content-from-being-cached/">Exclude specific content from being cached</a>.
-You will see a number that is always different when you refresh the page. But the page is served by full page cache.
-In the example it's just a number, but you can output whatever content you want.
+
+You can see Content No Cache in action by visiting this blog post:  
+<a href="https://josemortellaro.com/exclude-specific-content-from-being-cached/">Exclude specific content from being cached</a>.
+
+You’ll notice a number that changes every time you refresh the page, even though the page is fully cached.  
+While the example shows a changing number, you can display any dynamic content you like.
 
 
-== Possible conflicts ==
-Some plugins don't load the shortcodes during ajax requests. Because Content No Cache retrieves the content through ajax, in those cases the content will not be displayed properly.
-If you have this kind of issue set the parameter request="remote". In this case the shortcode will look like [content_no_cache id="3328" request="remote"]
-The plugin will retrieve the content in a different way that will be a little slower, but this will solve this kind of conflict.
+== Possible Conflicts ==
+
+Some plugins don’t load shortcodes during AJAX requests.  
+Since Content No Cache retrieves content via AJAX by default, this may cause issues with those plugins.
+
+To resolve this, use the `request="remote"` parameter in the shortcode, like this:  
+`[content_no_cache id="3328" request="remote"]`
+
+This method is slightly slower but avoids conflicts with plugins that block shortcode rendering during AJAX.
 
 
-== Help ==
-If something doesn't work for you, don't hesitate to open a thread on the <a href="https://wordpress.org/support/plugin/content-no-cache/">Support Forum</a>
-Please, before posting enable the debugging in wp-config.php. Need a step-by-step guide? Read <a href="https://freesoul-deactivate-plugins.com/how-to-enable-debugging-in-wordpress-a-step-by-step-guide/">this detailed tutorial</a> on <a href="https://freesoul-deactivate-plugins.com/how-to-enable-debugging-in-wordpress-a-step-by-step-guide/">how to enable debugging in WordPress</a> to learn more.
+== Customization ==
+
+If you have special needs or advanced use cases where Content No Cache is not sufficient, the author offers custom solutions tailored to your setup.  
+For custom development, integration help, or consulting, feel free to reach out via the contact page:  
+<a href="https://josemortellaro.com/contact/">https://josemortellaro.com/contact/</a>
 
 
 == Changelog ==
+
+= 0.1.4 =
+* Fix: Function phpinfo was usable as a custom uncached function.
 
 = 0.1.3 =
 * Fix: The non-published CNC elements were also fetchable. Vulnerability found by Francesco Carlucci.

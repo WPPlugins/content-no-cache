@@ -6,7 +6,7 @@ Author: Jose Mortellaro
 Author URI: https://josemortellaro.com
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.1.3
+Version: 0.1.4
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -142,7 +142,8 @@ if( is_admin() ){
 
 //It adds a settings link to the action links in the plugins page
 function eos_dyn_plugin_add_settings_link( $links ) {
-    $settings_link .= ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_pro" rel="noopener" href="https://shop.josemortellaro.com/downloads/content-no-cache/">'. __( 'Go Pro','content-no-cache' ) . '</a>';
+    $settings_link = ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_pro" rel="noopener" href="https://shop.josemortellaro.com/downloads/content-no-cache/">'. esc_html__( 'Go Pro','content-no-cache' ) . '</a>';
+    $settings_link .= ' | <a class="eos-cnc-upgrade" style="color:#B07700;font-weight:bold" target="_cnc_custom" rel="noopener" href="https://josemortellaro.com/contact/">'. esc_html__( 'Customization','content-no-cache' ) . '</a>';
     array_push( $links, $settings_link );
     return $links;
 }
