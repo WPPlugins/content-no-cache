@@ -56,9 +56,6 @@ function eos_dyn_get_content(){
       }
     }
   }
-  elseif( function_exists( sanitize_key( $_POST['id'] ) ) && 'phpinfo' !== sanitize_key( $_POST['id'] ) ) {
-    call_user_func( sanitize_key( $_POST['id'] ) );
-  }
   die();
   exit;
 }

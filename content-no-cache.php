@@ -3,10 +3,11 @@
 Plugin Name: Content No Cache
 Description: Serve uncached partial content even when you add it to a page that is fully cached.
 Author: Jose Mortellaro
-Author URI: https://josemortellaro.com
+Author URI: https://josemortellaro.com/
+Plugin URI: https://contentnocache.com/
 Domain Path: /languages/
 Text Domain: content-no-cache
-Version: 0.1.4
+Version: 0.1.5
 */
 /*  This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
